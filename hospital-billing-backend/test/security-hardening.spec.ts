@@ -20,6 +20,7 @@ describe('startup environment validation', () => {
     const environment = {
       JWT_SECRET: 'a'.repeat(32),
       STAFF_DISCOUNT_LIMIT: '100.00',
+      USAGE_API_KEY: 'test-simulator-key',
       PORT: '4002',
     };
     expect(validateEnvironment(environment)).toEqual(environment);
@@ -41,10 +42,21 @@ describe('startup environment validation', () => {
   );
 
   it('trims a valid staff discount limit', () => {
-    expect(validateEnvironment({
+    const environment = validateEnvironment({
       JWT_SECRET: 'a'.repeat(32),
       STAFF_DISCOUNT_LIMIT: ' 25.50 ',
-    }).STAFF_DISCOUNT_LIMIT).toBe('25.50');
+      USAGE_API_KEY: ' test-simulator-key ',
+    });
+    expect(environment.STAFF_DISCOUNT_LIMIT).toBe('25.50');
+    expect(environment.USAGE_API_KEY).toBe('test-simulator-key');
+  });
+
+  it.each([undefined, '', '   '])('rejects a missing simulator API key: %s', (key) => {
+    expect(() => validateEnvironment({
+      JWT_SECRET: 'a'.repeat(32),
+      STAFF_DISCOUNT_LIMIT: '100.00',
+      USAGE_API_KEY: key,
+    })).toThrow(/USAGE_API_KEY/);
   });
 });
 

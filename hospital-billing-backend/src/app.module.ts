@@ -17,6 +17,7 @@ import { DuePaymentModule } from './modules/due-payment/due-payment.module';
 import { RefundModule } from './modules/refund/refund.module';
 import { ExpenseModule } from './modules/expense/expense.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
+import { UsageModule } from './modules/usage/usage.module';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
 import { validateEnvironment } from './config/env.config';
@@ -40,6 +41,7 @@ import { validateEnvironment } from './config/env.config';
     RefundModule,
     ExpenseModule,
     DashboardModule,
+    UsageModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: HttpExceptionFilter },

@@ -15,5 +15,14 @@ export function validateEnvironment(environment: ApplicationEnvironment): Applic
     throw new Error('STAFF_DISCOUNT_LIMIT must be a non-negative amount with at most 2 decimal places');
   }
 
-  return { ...environment, STAFF_DISCOUNT_LIMIT: staffDiscountLimit.trim() };
+  const usageApiKey = environment.USAGE_API_KEY;
+  if (typeof usageApiKey !== 'string' || usageApiKey.trim().length === 0) {
+    throw new Error('USAGE_API_KEY must be set to a non-empty shared simulator key');
+  }
+
+  return {
+    ...environment,
+    STAFF_DISCOUNT_LIMIT: staffDiscountLimit.trim(),
+    USAGE_API_KEY: usageApiKey.trim(),
+  };
 }

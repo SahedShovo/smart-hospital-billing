@@ -9,3 +9,5 @@ export * from './shifts.schema';
 export * from './payments.schema';
 export * from './expenses.schema';
 export * from './audit-logs.schema';
+export * from './resources.schema';
+export * from './usage-events.schema';

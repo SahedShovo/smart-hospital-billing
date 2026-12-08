@@ -1,4 +1,5 @@
 import { assertTestDatabaseUrl } from './test-database-safety';
+import { assertDatabaseUrlsDiffer } from '../../src/common/utils/database-url.util';
 
 describe('test database safety', () => {
   it('refuses to continue when TEST_DATABASE_URL is missing', () => {
@@ -25,5 +26,14 @@ describe('test database safety', () => {
       DATABASE_URL: 'postgres://app:private@db.example/hospital',
       TEST_DATABASE_URL: url,
     })).toBe(url);
+  });
+
+  it('blocks a resource seed target that is equivalent to TEST_DATABASE_URL', () => {
+    expect(() => assertDatabaseUrlsDiffer(
+      'postgres://app:secret@DEV.example:5432/hospital?sslmode=require',
+      'postgresql://app:secret@dev.example/hospital?sslmode=require',
+      'DATABASE_URL',
+      'TEST_DATABASE_URL',
+    )).toThrow(/separate database/);
   });
 });

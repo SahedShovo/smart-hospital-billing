@@ -14,7 +14,9 @@
     "db:push": "drizzle-kit push",
     "db:reset": "node scripts/reset-database.cjs",
     "db:studio": "drizzle-kit studio",
-    "seed": "ts-node -r tsconfig-paths/register src/database/seed.ts"
+    "seed": "ts-node -r tsconfig-paths/register src/database/seed.ts",
+    "seed:resources": "ts-node -r tsconfig-paths/register scripts/seed-resources.ts",
+    "simulate:usage": "ts-node -r tsconfig-paths/register scripts/simulate-usage.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^0.9.4",
