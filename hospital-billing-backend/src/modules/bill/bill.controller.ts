@@ -14,6 +14,7 @@ import { CreatePackageBillDto } from './dto/create-package-bill.dto';
 import { CreateManualBillDto } from './dto/create-manual-bill.dto';
 import { BillType } from '../../common/enums/bill-type.enum';
 import { ItemType } from '../../common/enums/item-type.enum';
+import { DiscountRoleGuard } from '../../common/guards/discount-role.guard';
 
 @UseGuards(JwtAuthGuard)
 @Controller('bills')
@@ -21,26 +22,31 @@ export class BillController {
   constructor(private billService: BillService) {}
 
   @Post('doctor-visit')
+  @UseGuards(DiscountRoleGuard)
   createDoctorVisit(@Body() dto: CreateDoctorVisitBillDto, @CurrentUser() user: CurrentUserPayload) {
     return this.billService.createDoctorVisitBill(dto, user.id);
   }
 
   @Post('diagnostic')
+  @UseGuards(DiscountRoleGuard)
   createDiagnostic(@Body() dto: CreateDiagnosticBillDto, @CurrentUser() user: CurrentUserPayload) {
     return this.billService.createDiagnosticBill(dto, user.id);
   }
 
   @Post('package')
+  @UseGuards(DiscountRoleGuard)
   createPackage(@Body() dto: CreatePackageBillDto, @CurrentUser() user: CurrentUserPayload) {
     return this.billService.createPackageBill(dto, user.id);
   }
 
   @Post('emergency')
+  @UseGuards(DiscountRoleGuard)
   createEmergency(@Body() dto: CreateManualBillDto, @CurrentUser() user: CurrentUserPayload) {
     return this.billService.createManualBill(dto, BillType.EMERGENCY, ItemType.EMERGENCY, user.id);
   }
 
   @Post('medicine')
+  @UseGuards(DiscountRoleGuard)
   createMedicine(@Body() dto: CreateManualBillDto, @CurrentUser() user: CurrentUserPayload) {
     return this.billService.createManualBill(dto, BillType.MEDICINE, ItemType.MEDICINE, user.id);
   }
@@ -96,6 +102,8 @@ export class BillController {
   }
 
   @Patch(':id/discount')
+  @UseGuards(RolesGuard)
+  @Roles(Role.ADMIN)
   applyDiscount(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: ApplyDiscountDto,

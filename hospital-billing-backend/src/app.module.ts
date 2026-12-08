@@ -19,10 +19,11 @@ import { ExpenseModule } from './modules/expense/expense.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
+import { validateEnvironment } from './config/env.config';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
+    ConfigModule.forRoot({ isGlobal: true, validate: validateEnvironment }),
     DrizzleModule,
     AuditLogModule,
     AuthModule,
