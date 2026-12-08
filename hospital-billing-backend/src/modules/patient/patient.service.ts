@@ -1,7 +1,7 @@
 import { Injectable, Inject, NotFoundException, ConflictException } from '@nestjs/common';
-import { eq, ilike, sql, and, or } from 'drizzle-orm';
+import { eq, ilike, sql, or } from 'drizzle-orm';
 import { DRIZZLE } from '../../database/drizzle.provider';
-import { admissions, bills, duePayments, patients, auditLogs } from '../../database/schema';
+import { admissions, bills, duePayments, patients } from '../../database/schema';
 import { CreatePatientDto } from './dto/create-patient.dto';
 import { UpdatePatientDto } from './dto/update-patient.dto';
 import { SearchPatientDto } from './dto/search-patient.dto';
@@ -30,6 +30,14 @@ export class PatientService {
           createdBy,
         })
         .returning();
+
+      await this.auditLog.log(tx, {
+        userId: createdBy,
+        action: AuditAction.INSERT,
+        tableName: 'patients',
+        recordId: created.id,
+        newValue: created,
+      });
 
       return created;
     });
@@ -88,14 +96,31 @@ export class PatientService {
     return this.db.select().from(patients).orderBy(patients.id);
   }
 
-  async update(id: number, dto: UpdatePatientDto) {
-    await this.findOne(id);
-    const [updated] = await this.db
-      .update(patients)
-      .set(dto)
-      .where(eq(patients.id, id))
-      .returning();
-    return updated;
+  async update(id: number, dto: UpdatePatientDto, updatedBy: number) {
+    return this.db.transaction(async (tx: any) => {
+      const [old] = await tx
+        .select()
+        .from(patients)
+        .where(eq(patients.id, id))
+        .for('update')
+        .limit(1);
+      if (!old) throw new NotFoundException('রোগী পাওয়া যায়নি');
+
+      const [updated] = await tx
+        .update(patients)
+        .set(dto)
+        .where(eq(patients.id, id))
+        .returning();
+      await this.auditLog.log(tx, {
+        userId: updatedBy,
+        action: AuditAction.UPDATE,
+        tableName: 'patients',
+        recordId: id,
+        oldValue: old,
+        newValue: updated,
+      });
+      return updated;
+    });
   }
 
   async remove(id: number, deletedBy: number) {
@@ -113,7 +138,6 @@ export class PatientService {
       }
 
       // Only an unbilled patient may be hard-deleted; financial history is retained.
-      await tx.delete(auditLogs).where(and(eq(auditLogs.tableName, 'patients'), eq(auditLogs.recordId, id)));
       await tx.delete(patients).where(eq(patients.id, id));
 
       const removed = {
@@ -123,12 +147,11 @@ export class PatientService {
         refunds: 0,
         duePayments: 0,
       };
-      await this.auditLog.log({
-        dbOrTx: tx,
+      await this.auditLog.log(tx, {
         userId: deletedBy,
         action: AuditAction.DELETE,
         tableName: 'patients',
-        recordId: null,
+        recordId: id,
         newValue: { completedAt: new Date().toISOString(), removed },
       });
       return { deleted: true, removed };

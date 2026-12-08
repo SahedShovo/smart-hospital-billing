@@ -117,8 +117,7 @@ export class DuePaymentService {
         remaining = remaining.subtract(allocated);
       }
 
-      await this.auditLog.log({
-        dbOrTx: tx,
+      await this.auditLog.log(tx, {
         userId: receivedBy,
         action: AuditAction.INSERT,
         tableName: 'due_payments',

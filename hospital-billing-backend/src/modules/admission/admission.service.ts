@@ -116,8 +116,7 @@ export class AdmissionService {
         })
         .returning();
 
-      await this.auditLog.log({
-        dbOrTx: tx,
+      await this.auditLog.log(tx, {
         userId: createdBy,
         action: AuditAction.INSERT,
         tableName: 'admissions',
@@ -170,8 +169,7 @@ export class AdmissionService {
         .returning();
 
       const bill = await this.billService.recalcAndUpdateBillTotals(admission.billId, tx);
-      await this.auditLog.log({
-        dbOrTx: tx,
+      await this.auditLog.log(tx, {
         userId: dischargedBy,
         action: AuditAction.UPDATE,
         tableName: 'admissions',

@@ -101,8 +101,7 @@ export class BillService {
 
       const items = await tx.insert(billItems).values(itemRows).returning();
 
-      await this.auditLog.log({
-        dbOrTx: tx,
+      await this.auditLog.log(tx, {
         userId: createdBy,
         action: AuditAction.INSERT,
         tableName: 'bills',
@@ -188,8 +187,7 @@ export class BillService {
 
       const items = await tx.insert(billItems).values(itemRows).returning();
 
-      await this.auditLog.log({
-        dbOrTx: tx,
+      await this.auditLog.log(tx, {
         userId: createdBy,
         action: AuditAction.INSERT,
         tableName: 'bills',
@@ -257,8 +255,7 @@ export class BillService {
         },
       }).returning();
 
-      await this.auditLog.log({
-        dbOrTx: tx,
+      await this.auditLog.log(tx, {
         userId: createdBy,
         action: AuditAction.INSERT,
         tableName: 'bills',
@@ -318,8 +315,7 @@ export class BillService {
         discountAmount: Money.of(item.itemDiscountAmount ?? '0').toDb(),
       }));
       const items = await tx.insert(billItems).values(rows).returning();
-      await this.auditLog.log({
-        dbOrTx: tx,
+      await this.auditLog.log(tx, {
         userId: createdBy,
         action: AuditAction.INSERT,
         tableName: 'bills',
@@ -415,8 +411,7 @@ export class BillService {
           .where(eq(billItems.billId, id));
       }
 
-      await this.auditLog.log({
-        dbOrTx: tx,
+      await this.auditLog.log(tx, {
         userId: updatedBy,
         action: AuditAction.UPDATE,
         tableName: 'bills',
@@ -573,8 +568,7 @@ export class BillService {
         }
       }
 
-      await this.auditLog.log({
-        dbOrTx: tx,
+      await this.auditLog.log(tx, {
         userId: deletedBy,
         action: AuditAction.DELETE,
         tableName: 'bills',
@@ -626,8 +620,7 @@ export class BillService {
         .where(eq(bills.id, id))
         .returning();
 
-      await this.auditLog.log({
-        dbOrTx: tx,
+      await this.auditLog.log(tx, {
         userId: cancelledBy,
         action: AuditAction.UPDATE,
         tableName: 'bills',
@@ -722,8 +715,7 @@ export class BillService {
 
       for (const bill of selectedBills) {
         const billItemsForAudit = itemsToDelete.filter((item: any) => item.billId === bill.id);
-        await this.auditLog.log({
-          dbOrTx: tx,
+        await this.auditLog.log(tx, {
           userId,
           action: AuditAction.DELETE,
           tableName: 'bills',

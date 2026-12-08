@@ -35,26 +35,28 @@ export class ExpenseService {
       throw new BadRequestException('খরচের পরিমাণ ধনাত্মক হতে হবে');
     }
 
-    const [created] = await this.db
-      .insert(expenses)
-      .values({
-        enteredBy,
-        expenseDate: dto.expenseDate,
-        expenseType: dto.expenseType,
-        amount: amount.toDb(),
-        description: dto.description ?? null,
-      })
-      .returning();
+    return this.db.transaction(async (tx: any) => {
+      const [created] = await tx
+        .insert(expenses)
+        .values({
+          enteredBy,
+          expenseDate: dto.expenseDate,
+          expenseType: dto.expenseType,
+          amount: amount.toDb(),
+          description: dto.description ?? null,
+        })
+        .returning();
 
-    await this.auditLog.log({
-      userId: enteredBy,
-      action: AuditAction.INSERT,
-      tableName: 'expenses',
-      recordId: created.id,
-      newValue: created,
+      await this.auditLog.log(tx, {
+        userId: enteredBy,
+        action: AuditAction.INSERT,
+        tableName: 'expenses',
+        recordId: created.id,
+        newValue: created,
+      });
+
+      return created;
     });
-
-    return created;
   }
 
   async findAll() {
@@ -77,8 +79,6 @@ export class ExpenseService {
   }
 
   async update(id: number, dto: UpdateExpenseDto, updatedBy: number) {
-    const old = await this.findOne(id);
-
     const setValue: any = {};
     if (dto.expenseDate !== undefined) setValue.expenseDate = dto.expenseDate;
     if (dto.expenseType !== undefined) setValue.expenseType = dto.expenseType;
@@ -91,21 +91,31 @@ export class ExpenseService {
       setValue.amount = amount.toDb();
     }
 
-    const [updated] = await this.db
-      .update(expenses)
-      .set(setValue)
-      .where(eq(expenses.id, id))
-      .returning();
+    return this.db.transaction(async (tx: any) => {
+      const [old] = await tx
+        .select()
+        .from(expenses)
+        .where(eq(expenses.id, id))
+        .for('update')
+        .limit(1);
+      if (!old) throw new NotFoundException('Expense পাওয়া যায়নি');
 
-    await this.auditLog.log({
-      userId: updatedBy,
-      action: AuditAction.UPDATE,
-      tableName: 'expenses',
-      recordId: id,
-      oldValue: old,
-      newValue: updated,
+      const [updated] = await tx
+        .update(expenses)
+        .set(setValue)
+        .where(eq(expenses.id, id))
+        .returning();
+
+      await this.auditLog.log(tx, {
+        userId: updatedBy,
+        action: AuditAction.UPDATE,
+        tableName: 'expenses',
+        recordId: id,
+        oldValue: old,
+        newValue: updated,
+      });
+
+      return updated;
     });
-
-    return updated;
   }
 }

@@ -53,8 +53,12 @@ export class PatientController {
   }
 
   @Patch(':id')
-  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdatePatientDto) {
-    return this.patientService.update(id, dto);
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdatePatientDto,
+    @CurrentUser() user: CurrentUserPayload,
+  ) {
+    return this.patientService.update(id, dto, user.id);
   }
 
   @Delete(':id')

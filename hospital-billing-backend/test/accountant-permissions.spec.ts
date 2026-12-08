@@ -80,6 +80,7 @@ describe('Accountant permissions', () => {
   it('cannot manage users/catalogues, view audit logs, or delete bills', () => {
     expect(canAccess(UserController, 'findAll', Role.ACCOUNTANT)).toBe(false);
     expect(canAccess(AuditLogController, 'findAll', Role.ACCOUNTANT)).toBe(false);
+    expect(canAccess(AuditLogController, 'verify', Role.ACCOUNTANT)).toBe(false);
     expect(canAccess(DoctorController, 'create', Role.ACCOUNTANT)).toBe(false);
     expect(canAccess(TestController, 'create', Role.ACCOUNTANT)).toBe(false);
     expect(canAccess(PackageController, 'create', Role.ACCOUNTANT)).toBe(false);
@@ -93,5 +94,9 @@ describe('Accountant permissions', () => {
     expect(canAccess(DoctorController, 'findAll', Role.RECEPTIONIST)).toBe(true);
     expect(canAccess(ShiftController, 'open', Role.RECEPTIONIST)).toBe(true);
     expect(canAccess(ShiftController, 'close', Role.RECEPTIONIST)).toBe(true);
+  });
+
+  it('keeps audit verification Admin-only', () => {
+    expect(canAccess(AuditLogController, 'verify', Role.ADMIN)).toBe(true);
   });
 });

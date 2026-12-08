@@ -58,6 +58,7 @@ describe('PaymentService.create', () => {
       dueAmount: '35.00',
     }));
     expect(harness.auditLog.log).toHaveBeenCalledTimes(1);
+    expect(harness.auditLog.log).toHaveBeenCalledWith(harness.tx, expect.any(Object));
   });
 
   it('rejects a payment larger than the remaining due', async () => {

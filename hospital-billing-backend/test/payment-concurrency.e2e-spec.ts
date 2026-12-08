@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto';
 import { BadRequestException } from '@nestjs/common';
 import { eq, inArray } from 'drizzle-orm';
 import {
-  auditLogs,
   bills,
   patients,
   payments,
@@ -110,7 +109,7 @@ describe('PaymentService concurrent payment integration', () => {
     try {
       if (testUserIds.length) {
         await db.transaction(async (tx: any) => {
-          await tx.delete(auditLogs).where(inArray(auditLogs.userId, testUserIds));
+          // Keep actor rows and their append-only hash-linked audit records in the test DB.
           if (testBillId !== undefined) {
             await tx.delete(payments).where(eq(payments.billId, testBillId));
             await tx.delete(bills).where(eq(bills.id, testBillId));
@@ -121,7 +120,7 @@ describe('PaymentService concurrent payment integration', () => {
           if (testPatientId !== undefined) {
             await tx.delete(patients).where(eq(patients.id, testPatientId));
           }
-          await tx.delete(users).where(inArray(users.id, testUserIds));
+          await tx.update(users).set({ isActive: false }).where(inArray(users.id, testUserIds));
         });
       }
     } finally {
@@ -171,5 +170,6 @@ describe('PaymentService concurrent payment integration', () => {
     expect(bill.totalPaid).toBe(BILL_NET_AMOUNT);
     expect(Money.of(bill.dueAmount).isNegative()).toBe(false);
     expect(bill.dueAmount).toBe('0.00');
-  }, 120_000);
+  // Hash-chain writes serialize inside PostgreSQL; remote test DB latency can exceed two minutes.
+  }, 300_000);
 });

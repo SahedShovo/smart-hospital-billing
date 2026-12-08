@@ -16,4 +16,9 @@ export class AuditLogController {
   query(@Query() dto: QueryAuditLogDto) {
     return this.auditLogService.query(dto);
   }
+
+  @Get('verify')
+  verify() {
+    return this.auditLogService.verify();
+  }
 }

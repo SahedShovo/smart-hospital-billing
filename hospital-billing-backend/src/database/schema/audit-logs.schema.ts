@@ -9,5 +9,7 @@ export const auditLogs = pgTable('audit_logs', {
   recordId: integer('record_id'),
   oldValue: jsonb('old_value'),
   newValue: jsonb('new_value'),
+  previousHash: varchar('previous_hash', { length: 64 }),
+  hash: varchar('hash', { length: 64 }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });

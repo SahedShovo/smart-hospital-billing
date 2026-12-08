@@ -54,8 +54,7 @@ export class RefundService {
         .set({ totalPaid: newTotalPaid.toDb(), dueAmount: newDue.toDb(), updatedAt: new Date() })
         .where(eq(bills.id, dto.billId));
 
-      await this.auditLog.log({
-        dbOrTx: tx,
+      await this.auditLog.log(tx, {
         userId: refundedBy,
         action: AuditAction.INSERT,
         tableName: 'refunds',
