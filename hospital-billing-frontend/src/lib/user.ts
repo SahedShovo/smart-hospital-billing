@@ -10,4 +10,4 @@ export const userApi = {
   deactivate: (id: number) => api.delete<AppUser>(`/users/${id}`),
 };
 
-type UserRole = 'ADMIN' | 'RECEPTIONIST';
+type UserRole = 'ADMIN' | 'RECEPTIONIST' | 'ACCOUNTANT';

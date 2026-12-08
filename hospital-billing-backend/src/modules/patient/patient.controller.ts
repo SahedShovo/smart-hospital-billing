@@ -21,7 +21,8 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { Role } from '../../common/enums/role.enum';
 import { CurrentUser, CurrentUserPayload } from '../../common/decorators/current-user.decorator';
 
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(Role.ADMIN, Role.RECEPTIONIST)
 @Controller('patients')
 export class PatientController {
   constructor(private patientService: PatientService) {}

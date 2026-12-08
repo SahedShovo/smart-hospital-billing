@@ -17,12 +17,14 @@ import {
   ChartNoAxesCombined,
 } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
+import { Role } from '@/types/auth.types';
 
 interface NavItem {
   label: string;
   href: string;
   icon: typeof LayoutDashboard;
   adminOnly?: boolean;
+  allowedRoles?: Role[];
 }
 
 interface NavGroup {
@@ -35,9 +37,9 @@ const NAV_GROUPS: NavGroup[] = [
     label: 'কাজ',
     items: [
       { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-      { label: 'রোগী (Patients)', href: '/patients', icon: UserRound },
+      { label: 'রোগী (Patients)', href: '/patients', icon: UserRound, allowedRoles: ['ADMIN', 'RECEPTIONIST'] },
       { label: 'বিল (Bills)', href: '/bills', icon: ReceiptText },
-      { label: 'ভর্তি (Admissions)', href: '/admissions', icon: BedDouble },
+      { label: 'ভর্তি (Admissions)', href: '/admissions', icon: BedDouble, allowedRoles: ['ADMIN', 'RECEPTIONIST'] },
       { label: 'পুরোনো বাকি (Due Payments)', href: '/due-payments', icon: WalletCards },
     ],
   },
@@ -47,7 +49,7 @@ const NAV_GROUPS: NavGroup[] = [
       { label: 'ডাক্তার (Doctors)', href: '/doctors', icon: Stethoscope, adminOnly: true },
       { label: 'টেস্ট (Tests)', href: '/tests', icon: FlaskConical, adminOnly: true },
       { label: 'প্যাকেজ (Packages)', href: '/packages', icon: Package, adminOnly: true },
-      { label: 'খরচ (Expenses)', href: '/expenses', icon: Activity, adminOnly: true },
+      { label: 'খরচ (Expenses)', href: '/expenses', icon: Activity, allowedRoles: ['ADMIN', 'ACCOUNTANT'] },
       { label: 'ইউজার (Users)', href: '/users', icon: UsersRound, adminOnly: true },
       { label: 'রিপোর্ট (Reports)', href: '/reports', icon: ChartNoAxesCombined, adminOnly: true },
       { label: 'Audit Log', href: '/audit-logs', icon: ClipboardList, adminOnly: true },
@@ -61,7 +63,10 @@ export function Sidebar() {
 
   const visibleGroups = NAV_GROUPS.map((group) => ({
     ...group,
-    items: group.items.filter((item) => !item.adminOnly || user?.role === 'ADMIN'),
+    items: group.items.filter((item) => {
+      if (item.adminOnly) return user?.role === 'ADMIN';
+      return !item.allowedRoles || item.allowedRoles.includes(user?.role as Role);
+    }),
   })).filter((group) => group.items.length > 0);
 
   return (

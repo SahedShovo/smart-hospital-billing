@@ -108,6 +108,7 @@ export default function UsersPage() {
               onChange={(e) => setForm({ ...form, role: e.target.value as UserRole })}
             >
               <option value="RECEPTIONIST">Receptionist</option>
+              <option value="ACCOUNTANT">Accountant</option>
               <option value="ADMIN">Admin</option>
             </Select>
           </div>

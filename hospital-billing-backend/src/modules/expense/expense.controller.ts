@@ -20,12 +20,13 @@ import { CurrentUser, CurrentUserPayload } from '../../common/decorators/current
 import { PageQueryDto } from '../../common/dto/page-query.dto';
 
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(Role.ADMIN)
+@Roles(Role.ADMIN, Role.ACCOUNTANT)
 @Controller('expenses')
 export class ExpenseController {
   constructor(private expenseService: ExpenseService) {}
 
   @Post()
+  @Roles(Role.ADMIN)
   create(@Body() dto: CreateExpenseDto, @CurrentUser() user: CurrentUserPayload) {
     return this.expenseService.create(dto, user.id);
   }
@@ -46,6 +47,7 @@ export class ExpenseController {
   }
 
   @Patch(':id')
+  @Roles(Role.ADMIN)
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateExpenseDto,

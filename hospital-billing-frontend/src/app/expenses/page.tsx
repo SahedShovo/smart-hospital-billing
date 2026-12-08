@@ -11,12 +11,14 @@ import { Expense } from '@/types/expense.types';
 import { ApiError } from '@/lib/api';
 import { formatMoneyWithSymbol } from '@/lib/money';
 import { Pagination } from '@/components/ui/pagination';
+import { useAuth } from '@/hooks/use-auth';
 
 function todayDate(): string {
   return new Date().toISOString().split('T')[0];
 }
 
 export default function ExpensesPage() {
+  const { user } = useAuth();
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const pageSize = 10;
   const [page, setPage] = useState(1);
@@ -71,7 +73,7 @@ export default function ExpensesPage() {
   }
 
   return (
-    <DashboardShell allowedRoles={['ADMIN']}>
+    <DashboardShell allowedRoles={['ADMIN', 'ACCOUNTANT']}>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-semibold text-gray-900">খরচের হিসাব</h1>
         <div className="text-right">
@@ -80,7 +82,7 @@ export default function ExpensesPage() {
         </div>
       </div>
 
-      <Card className="mb-5 max-w-2xl">
+      {user?.role === 'ADMIN' && <Card className="mb-5 max-w-2xl">
         <form onSubmit={handleCreate} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
             <Input
@@ -119,7 +121,7 @@ export default function ExpensesPage() {
             {isSubmitting ? 'সংরক্ষণ হচ্ছে...' : 'খরচ যোগ করুন'}
           </Button>
         </form>
-      </Card>
+      </Card>}
 
       <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
         <table className="w-full min-w-[640px] text-sm">

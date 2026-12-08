@@ -53,7 +53,7 @@ export default function DashboardPage() {
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    if (user?.role !== 'ADMIN') return;
+    if (user?.role !== 'ADMIN' && user?.role !== 'ACCOUNTANT') return;
     setIsLoading(true);
     setError(null);
     try {
@@ -88,7 +88,7 @@ export default function DashboardPage() {
     }
   }
 
-  if (user?.role !== 'ADMIN') {
+  if (user?.role !== 'ADMIN' && user?.role !== 'ACCOUNTANT') {
     return (
       <DashboardShell>
         <section className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center px-4 text-center">
@@ -114,7 +114,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <DashboardShell allowedRoles={['ADMIN']}>
+    <DashboardShell allowedRoles={['ADMIN', 'ACCOUNTANT']}>
       <div className="mb-6 border-b border-slate-200 pb-5">
         <p className="mb-1 text-xs font-semibold uppercase text-teal-700">DKPSSHP</p>
         <h1 className="text-2xl font-semibold text-slate-900">Dashboard</h1>

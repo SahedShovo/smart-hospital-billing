@@ -159,7 +159,7 @@ export default function BillDetailPage() {
             <div className="flex flex-wrap gap-2 lg:max-w-130 lg:justify-end">
               {isActive && hasDue && <Button onClick={() => setModal('payment')}>পেমেন্ট নিন</Button>}
               {isActive && hasPaid && <Button variant="secondary" onClick={() => setModal('refund')}>রিফান্ড</Button>}
-              {isActive && bill.billType !== 'PACKAGE' && <Button variant="secondary" onClick={() => setModal('discount')}>ছাড় পরিবর্তন</Button>}
+              {user?.role === 'ADMIN' && isActive && bill.billType !== 'PACKAGE' && <Button variant="secondary" onClick={() => setModal('discount')}>ছাড় পরিবর্তন</Button>}
               {canCancelBill && canCancel && <Button variant="danger" onClick={() => setModal('cancel')}>বিল বাতিল</Button>}
               {canDeleteBill && <Button variant="danger" onClick={() => setModal('delete')}>বিল মুছুন</Button>}
             </div>
@@ -175,9 +175,9 @@ export default function BillDetailPage() {
               </div>
             </div>
             <div className="flex items-center sm:justify-end">
-              <Link href={`/patients/${bill.patientId}`} className="inline-flex min-h-10 items-center rounded-md border border-slate-200 bg-white px-4 text-sm font-medium text-teal-800 transition hover:border-teal-300 hover:bg-teal-50">
+              {user?.role !== 'ACCOUNTANT' && <Link href={`/patients/${bill.patientId}`} className="inline-flex min-h-10 items-center rounded-md border border-slate-200 bg-white px-4 text-sm font-medium text-teal-800 transition hover:border-teal-300 hover:bg-teal-50">
                 রোগীর প্রোফাইল দেখুন <span className="ml-2" aria-hidden="true">↗</span>
-              </Link>
+              </Link>}
             </div>
           </div>
         </section>

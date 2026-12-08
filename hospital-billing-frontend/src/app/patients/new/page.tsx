@@ -52,7 +52,7 @@ export default function NewPatientPage() {
   }
 
   return (
-    <DashboardShell>
+    <DashboardShell allowedRoles={['ADMIN', 'RECEPTIONIST']}>
       <h1 className="mb-5 text-xl font-semibold text-gray-900">নতুন রোগী ভর্তি</h1>
 
       <Card className="max-w-xl">

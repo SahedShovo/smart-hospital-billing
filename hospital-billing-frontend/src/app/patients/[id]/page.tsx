@@ -137,7 +137,7 @@ export default function PatientDetailPage() {
   }
 
   return (
-    <DashboardShell>
+    <DashboardShell allowedRoles={['ADMIN', 'RECEPTIONIST']}>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold text-gray-900">{patient.name}</h1>

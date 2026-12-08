@@ -40,7 +40,7 @@ function NewBillContent() {
 
   if (isLoading) {
     return (
-      <DashboardShell>
+      <DashboardShell allowedRoles={['ADMIN', 'RECEPTIONIST']}>
         <p className="text-sm text-gray-500">লোড হচ্ছে...</p>
       </DashboardShell>
     );
@@ -48,14 +48,14 @@ function NewBillContent() {
 
   if (error || !patient) {
     return (
-      <DashboardShell>
+      <DashboardShell allowedRoles={['ADMIN', 'RECEPTIONIST']}>
         <Alert message={error ?? 'রোগী পাওয়া যায়নি'} />
       </DashboardShell>
     );
   }
 
   return (
-    <DashboardShell>
+    <DashboardShell allowedRoles={['ADMIN', 'RECEPTIONIST']}>
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-700">Billing</p>

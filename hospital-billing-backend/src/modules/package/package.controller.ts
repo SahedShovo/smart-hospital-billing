@@ -20,7 +20,8 @@ import { Role } from '../../common/enums/role.enum';
 import { CurrentUser, CurrentUserPayload } from '../../common/decorators/current-user.decorator';
 import { PackagePageDto } from './dto/package-page.dto';
 
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(Role.ADMIN, Role.RECEPTIONIST)
 @Controller('packages')
 export class PackageController {
   constructor(private packageService: PackageService) {}

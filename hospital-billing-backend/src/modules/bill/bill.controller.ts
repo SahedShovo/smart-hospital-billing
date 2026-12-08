@@ -16,37 +16,43 @@ import { BillType } from '../../common/enums/bill-type.enum';
 import { ItemType } from '../../common/enums/item-type.enum';
 import { DiscountRoleGuard } from '../../common/guards/discount-role.guard';
 
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(Role.ADMIN, Role.RECEPTIONIST, Role.ACCOUNTANT)
 @Controller('bills')
 export class BillController {
   constructor(private billService: BillService) {}
 
   @Post('doctor-visit')
-  @UseGuards(DiscountRoleGuard)
+  @UseGuards(RolesGuard, DiscountRoleGuard)
+  @Roles(Role.ADMIN, Role.RECEPTIONIST)
   createDoctorVisit(@Body() dto: CreateDoctorVisitBillDto, @CurrentUser() user: CurrentUserPayload) {
     return this.billService.createDoctorVisitBill(dto, user.id);
   }
 
   @Post('diagnostic')
-  @UseGuards(DiscountRoleGuard)
+  @UseGuards(RolesGuard, DiscountRoleGuard)
+  @Roles(Role.ADMIN, Role.RECEPTIONIST)
   createDiagnostic(@Body() dto: CreateDiagnosticBillDto, @CurrentUser() user: CurrentUserPayload) {
     return this.billService.createDiagnosticBill(dto, user.id);
   }
 
   @Post('package')
-  @UseGuards(DiscountRoleGuard)
+  @UseGuards(RolesGuard, DiscountRoleGuard)
+  @Roles(Role.ADMIN, Role.RECEPTIONIST)
   createPackage(@Body() dto: CreatePackageBillDto, @CurrentUser() user: CurrentUserPayload) {
     return this.billService.createPackageBill(dto, user.id);
   }
 
   @Post('emergency')
-  @UseGuards(DiscountRoleGuard)
+  @UseGuards(RolesGuard, DiscountRoleGuard)
+  @Roles(Role.ADMIN, Role.RECEPTIONIST)
   createEmergency(@Body() dto: CreateManualBillDto, @CurrentUser() user: CurrentUserPayload) {
     return this.billService.createManualBill(dto, BillType.EMERGENCY, ItemType.EMERGENCY, user.id);
   }
 
   @Post('medicine')
-  @UseGuards(DiscountRoleGuard)
+  @UseGuards(RolesGuard, DiscountRoleGuard)
+  @Roles(Role.ADMIN, Role.RECEPTIONIST)
   createMedicine(@Body() dto: CreateManualBillDto, @CurrentUser() user: CurrentUserPayload) {
     return this.billService.createManualBill(dto, BillType.MEDICINE, ItemType.MEDICINE, user.id);
   }

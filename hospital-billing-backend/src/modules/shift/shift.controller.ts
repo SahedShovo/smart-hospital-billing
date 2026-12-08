@@ -4,18 +4,24 @@ import { OpenShiftDto } from './dto/open-shift.dto';
 import { CloseShiftDto } from './dto/close-shift.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser, CurrentUserPayload } from '../../common/decorators/current-user.decorator';
+import { RolesGuard } from '../../common/guards/roles.guard';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { Role } from '../../common/enums/role.enum';
 
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(Role.ADMIN, Role.RECEPTIONIST, Role.ACCOUNTANT)
 @Controller('shifts')
 export class ShiftController {
   constructor(private shiftService: ShiftService) {}
 
   @Post('open')
+  @Roles(Role.ADMIN, Role.RECEPTIONIST)
   open(@Body() dto: OpenShiftDto, @CurrentUser() user: CurrentUserPayload) {
     return this.shiftService.openShift(user.id, dto);
   }
 
   @Post('close')
+  @Roles(Role.ADMIN, Role.RECEPTIONIST)
   close(@Body() dto: CloseShiftDto, @CurrentUser() user: CurrentUserPayload) {
     return this.shiftService.closeShift(user.id, dto);
   }

@@ -44,7 +44,7 @@ export default function AdmissionsPage() {
   }, [load]);
 
   return (
-    <DashboardShell>
+    <DashboardShell allowedRoles={['ADMIN', 'RECEPTIONIST']}>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-semibold text-gray-900">ভর্তি রোগীর তালিকা</h1>
         <Link href="/admissions/new">
