@@ -21,3 +21,5 @@ npm run db:test:push
 ```
 
 This command uses `drizzle.test.config.ts`, which validates the separate test database URL before Drizzle Kit can connect. Keep the test database URL private and out of Git. The concurrency test planned for Day 2 must only run against this database.
+
+The application also requires `STAFF_DISCOUNT_LIMIT`, a non-negative amount with at most two decimal places (for example, `100.00`). Receptionists and Accountants can apply discounts up to this amount; Admins can exceed it. Set this value in the backend's local environment file and do not commit secrets.

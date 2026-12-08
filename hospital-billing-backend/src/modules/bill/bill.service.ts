@@ -1,4 +1,5 @@
-import { Injectable, Inject, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, Inject, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { eq, and, sql, gte, lt, inArray, desc, notExists } from 'drizzle-orm';
 import { DRIZZLE } from '../../database/drizzle.provider';
 import { bills, billItems, tests, payments, refunds, admissions, duePayments, patients, packages, packageItems } from '../../database/schema';
@@ -18,6 +19,7 @@ import { BillPageDto } from './dto/bill-page.dto';
 import { BillStatus } from '../../common/enums/bill-status.enum';
 import { CreatePackageBillDto } from './dto/create-package-bill.dto';
 import { CreateManualBillDto } from './dto/create-manual-bill.dto';
+import { Role } from '../../common/enums/role.enum';
 
 @Injectable()
 export class BillService {
@@ -25,6 +27,7 @@ export class BillService {
     @Inject(DRIZZLE) private db: any,
     private calc: BillCalculationService,
     private auditLog: AuditLogService,
+    private configService: ConfigService,
   ) {}
 
   private itemDiscountAmount(item: any): Money {
@@ -351,7 +354,7 @@ export class BillService {
     return rows.map((bill: any) => ({ ...bill, dueAmount: this.calculatedDueAmount(bill) }));
   }
 
-  async applyDiscount(id: number, dto: ApplyDiscountDto, updatedBy: number) {
+  async applyDiscount(id: number, dto: ApplyDiscountDto, updatedBy: number, role: Role) {
     return this.db.transaction(async (tx: any) => {
       const [bill] = await tx.select().from(bills).where(eq(bills.id, id)).for('update');
       if (!bill) throw new NotFoundException('Bill পাওয়া যায়নি');
@@ -375,6 +378,12 @@ export class BillService {
       const billDiscountValue = dto.discountAmount ?? '0';
       this.calc.validateDiscountMode(mode, billDiscountValue, calcItems);
       const totals = this.calc.computeTotals(mode, billDiscountValue, calcItems);
+      const staffDiscountLimit = Money.of(
+        this.configService.getOrThrow<string>('STAFF_DISCOUNT_LIMIT'),
+      );
+      if (role !== Role.ADMIN && Money.of(totals.discountAmount).isGreaterThan(staffDiscountLimit)) {
+        throw new ForbiddenException('এই পরিমাণ ছাড় দিতে Admin-এর অনুমতি লাগবে');
+      }
 
       const newDue = Money.of(totals.netAmount).subtract(bill.totalPaid);
       if (newDue.isNegative()) {

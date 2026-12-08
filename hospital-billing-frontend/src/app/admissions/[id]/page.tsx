@@ -92,7 +92,7 @@ export default function AdmissionDetailPage() {
 
   if (isLoading) {
     return (
-      <DashboardShell allowedRoles={['ADMIN', 'RECEPTIONIST']}>
+      <DashboardShell allowedRoles={['ADMIN', 'RECEPTIONIST', 'ACCOUNTANT']}>
         <p className="text-sm text-gray-500">লোড হচ্ছে...</p>
       </DashboardShell>
     );
@@ -100,7 +100,7 @@ export default function AdmissionDetailPage() {
 
   if (error || !admission || !bill) {
     return (
-      <DashboardShell allowedRoles={['ADMIN', 'RECEPTIONIST']}>
+      <DashboardShell allowedRoles={['ADMIN', 'RECEPTIONIST', 'ACCOUNTANT']}>
         <Alert message={error ?? 'তথ্য পাওয়া যায়নি'} />
       </DashboardShell>
     );
@@ -121,7 +121,7 @@ export default function AdmissionDetailPage() {
     : null;
 
   return (
-    <DashboardShell allowedRoles={['ADMIN', 'RECEPTIONIST']}>
+    <DashboardShell allowedRoles={['ADMIN', 'RECEPTIONIST', 'ACCOUNTANT']}>
       <div className="admission-detail-page mx-auto max-w-6xl space-y-5 pb-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link href="/admissions" className="inline-flex min-h-10 items-center gap-2 rounded-md px-3 text-sm font-medium text-slate-600 transition hover:bg-white hover:text-teal-800">

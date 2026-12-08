@@ -159,7 +159,7 @@ export default function BillDetailPage() {
             <div className="flex flex-wrap gap-2 lg:max-w-130 lg:justify-end">
               {isActive && hasDue && <Button onClick={() => setModal('payment')}>পেমেন্ট নিন</Button>}
               {isActive && hasPaid && <Button variant="secondary" onClick={() => setModal('refund')}>রিফান্ড</Button>}
-              {user?.role === 'ADMIN' && isActive && bill.billType !== 'PACKAGE' && <Button variant="secondary" onClick={() => setModal('discount')}>ছাড় পরিবর্তন</Button>}
+              {isActive && bill.billType !== 'PACKAGE' && <Button variant="secondary" onClick={() => setModal('discount')}>ছাড় পরিবর্তন</Button>}
               {canCancelBill && canCancel && <Button variant="danger" onClick={() => setModal('cancel')}>বিল বাতিল</Button>}
               {canDeleteBill && <Button variant="danger" onClick={() => setModal('delete')}>বিল মুছুন</Button>}
             </div>

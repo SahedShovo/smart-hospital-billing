@@ -17,12 +17,34 @@ function createExecutionContext(role: Role | null, body: unknown): ExecutionCont
 
 describe('startup environment validation', () => {
   it('accepts a sufficiently long JWT secret', () => {
-    const environment = { JWT_SECRET: 'a'.repeat(32), PORT: '4002' };
-    expect(validateEnvironment(environment)).toBe(environment);
+    const environment = {
+      JWT_SECRET: 'a'.repeat(32),
+      STAFF_DISCOUNT_LIMIT: '100.00',
+      PORT: '4002',
+    };
+    expect(validateEnvironment(environment)).toEqual(environment);
   });
 
   it.each([undefined, '', 'short'])('rejects a missing or short JWT secret: %s', (secret) => {
-    expect(() => validateEnvironment({ JWT_SECRET: secret })).toThrow(/JWT_SECRET/);
+    expect(() => validateEnvironment({ JWT_SECRET: secret, STAFF_DISCOUNT_LIMIT: '100.00' }))
+      .toThrow(/JWT_SECRET/);
+  });
+
+  it.each([undefined, '', '-1', '1.001', 'not-an-amount'])(
+    'rejects a missing or invalid staff discount limit: %s',
+    (limit) => {
+      expect(() => validateEnvironment({
+        JWT_SECRET: 'a'.repeat(32),
+        STAFF_DISCOUNT_LIMIT: limit,
+      })).toThrow(/STAFF_DISCOUNT_LIMIT/);
+    },
+  );
+
+  it('trims a valid staff discount limit', () => {
+    expect(validateEnvironment({
+      JWT_SECRET: 'a'.repeat(32),
+      STAFF_DISCOUNT_LIMIT: ' 25.50 ',
+    }).STAFF_DISCOUNT_LIMIT).toBe('25.50');
   });
 });
 
@@ -73,7 +95,8 @@ describe('JWT request user validation', () => {
 });
 
 describe('discount authorization', () => {
-  const discountGuard = new DiscountRoleGuard();
+  const configService = { getOrThrow: jest.fn().mockReturnValue('100.00') };
+  const discountGuard = new DiscountRoleGuard(configService as never);
 
   it('allows Receptionist bill creation when all discounts are zero', () => {
     expect(discountGuard.canActivate(createExecutionContext(Role.RECEPTIONIST, {
@@ -82,10 +105,27 @@ describe('discount authorization', () => {
     }))).toBe(true);
   });
 
-  it('blocks non-admin bill creation with a non-zero nested item discount', () => {
-    expect(() => discountGuard.canActivate(createExecutionContext(Role.RECEPTIONIST, {
+  it('allows Receptionist discounts up to the configured limit', () => {
+    expect(discountGuard.canActivate(createExecutionContext(Role.RECEPTIONIST, {
       discountMode: 'ITEM',
-      items: [{ itemDiscountAmount: '1.00' }],
+      items: [{ itemDiscountAmount: '40.00' }, { itemDiscountAmount: '60.00' }],
+    }))).toBe(true);
+  });
+
+  it('allows Accountant discounts up to the configured limit', () => {
+    expect(discountGuard.canActivate(createExecutionContext(Role.ACCOUNTANT, {
+      discountMode: 'BILL',
+      discountAmount: '100.00',
+    }))).toBe(true);
+  });
+
+  it('blocks staff discounts above the limit, including summed nested item discounts', () => {
+    expect(() => discountGuard.canActivate(createExecutionContext(Role.RECEPTIONIST, {
+      discountAmount: '100.01',
+    }))).toThrow(ForbiddenException);
+    expect(() => discountGuard.canActivate(createExecutionContext(Role.ACCOUNTANT, {
+      discountMode: 'ITEM',
+      items: [{ itemDiscountAmount: '60.00' }, { itemDiscountAmount: '40.01' }],
     }))).toThrow(ForbiddenException);
   });
 
@@ -95,10 +135,10 @@ describe('discount authorization', () => {
     }))).toBe(true);
   });
 
-  it('restricts applying a discount to Admin at the bill route', () => {
+  it('allows every staff role to use the discount route', () => {
     const rolesGuard = new RolesGuard(new Reflector());
     expect(rolesGuard.canActivate(createExecutionContext(Role.ADMIN, {}))).toBe(true);
-    expect(() => rolesGuard.canActivate(createExecutionContext(Role.RECEPTIONIST, {})))
-      .toThrow(ForbiddenException);
+    expect(rolesGuard.canActivate(createExecutionContext(Role.RECEPTIONIST, {}))).toBe(true);
+    expect(rolesGuard.canActivate(createExecutionContext(Role.ACCOUNTANT, {}))).toBe(true);
   });
 });

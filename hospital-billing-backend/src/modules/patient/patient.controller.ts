@@ -22,7 +22,7 @@ import { Role } from '../../common/enums/role.enum';
 import { CurrentUser, CurrentUserPayload } from '../../common/decorators/current-user.decorator';
 
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(Role.ADMIN, Role.RECEPTIONIST)
+@Roles(Role.ADMIN, Role.RECEPTIONIST, Role.ACCOUNTANT)
 @Controller('patients')
 export class PatientController {
   constructor(private patientService: PatientService) {}
@@ -59,7 +59,7 @@ export class PatientController {
 
   @Delete(':id')
   @UseGuards(RolesGuard)
-  @Roles(Role.ADMIN)
+  @Roles(Role.ADMIN, Role.ACCOUNTANT)
   remove(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: CurrentUserPayload) {
     return this.patientService.remove(id, user.id);
   }

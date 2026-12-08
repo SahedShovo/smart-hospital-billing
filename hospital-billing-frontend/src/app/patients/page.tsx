@@ -106,7 +106,7 @@ export default function PatientsPage() {
   }
 
   return (
-    <DashboardShell allowedRoles={['ADMIN', 'RECEPTIONIST']}>
+    <DashboardShell allowedRoles={['ADMIN', 'RECEPTIONIST', 'ACCOUNTANT']}>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-semibold text-gray-900">রোগী তালিকা</h1>
         <Link href="/patients/new">
@@ -178,7 +178,7 @@ export default function PatientsPage() {
                       >
                         বিস্তারিত
                       </Link>
-                      {user?.role === 'ADMIN' && (
+                      {(user?.role === 'ADMIN' || user?.role === 'ACCOUNTANT') && (
                         <button
                           type="button"
                           onClick={() => setPatientToDelete(patient)}

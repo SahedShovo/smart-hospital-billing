@@ -24,35 +24,35 @@ export class BillController {
 
   @Post('doctor-visit')
   @UseGuards(RolesGuard, DiscountRoleGuard)
-  @Roles(Role.ADMIN, Role.RECEPTIONIST)
+  @Roles(Role.ADMIN, Role.RECEPTIONIST, Role.ACCOUNTANT)
   createDoctorVisit(@Body() dto: CreateDoctorVisitBillDto, @CurrentUser() user: CurrentUserPayload) {
     return this.billService.createDoctorVisitBill(dto, user.id);
   }
 
   @Post('diagnostic')
   @UseGuards(RolesGuard, DiscountRoleGuard)
-  @Roles(Role.ADMIN, Role.RECEPTIONIST)
+  @Roles(Role.ADMIN, Role.RECEPTIONIST, Role.ACCOUNTANT)
   createDiagnostic(@Body() dto: CreateDiagnosticBillDto, @CurrentUser() user: CurrentUserPayload) {
     return this.billService.createDiagnosticBill(dto, user.id);
   }
 
   @Post('package')
   @UseGuards(RolesGuard, DiscountRoleGuard)
-  @Roles(Role.ADMIN, Role.RECEPTIONIST)
+  @Roles(Role.ADMIN, Role.RECEPTIONIST, Role.ACCOUNTANT)
   createPackage(@Body() dto: CreatePackageBillDto, @CurrentUser() user: CurrentUserPayload) {
     return this.billService.createPackageBill(dto, user.id);
   }
 
   @Post('emergency')
   @UseGuards(RolesGuard, DiscountRoleGuard)
-  @Roles(Role.ADMIN, Role.RECEPTIONIST)
+  @Roles(Role.ADMIN, Role.RECEPTIONIST, Role.ACCOUNTANT)
   createEmergency(@Body() dto: CreateManualBillDto, @CurrentUser() user: CurrentUserPayload) {
     return this.billService.createManualBill(dto, BillType.EMERGENCY, ItemType.EMERGENCY, user.id);
   }
 
   @Post('medicine')
   @UseGuards(RolesGuard, DiscountRoleGuard)
-  @Roles(Role.ADMIN, Role.RECEPTIONIST)
+  @Roles(Role.ADMIN, Role.RECEPTIONIST, Role.ACCOUNTANT)
   createMedicine(@Body() dto: CreateManualBillDto, @CurrentUser() user: CurrentUserPayload) {
     return this.billService.createManualBill(dto, BillType.MEDICINE, ItemType.MEDICINE, user.id);
   }
@@ -109,13 +109,13 @@ export class BillController {
 
   @Patch(':id/discount')
   @UseGuards(RolesGuard)
-  @Roles(Role.ADMIN)
+  @Roles(Role.ADMIN, Role.RECEPTIONIST, Role.ACCOUNTANT)
   applyDiscount(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: ApplyDiscountDto,
     @CurrentUser() user: CurrentUserPayload,
   ) {
-    return this.billService.applyDiscount(id, dto, user.id);
+    return this.billService.applyDiscount(id, dto, user.id, user.role);
   }
 
   @Post(':id/cancel')

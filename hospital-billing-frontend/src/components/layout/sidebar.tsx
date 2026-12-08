@@ -37,9 +37,9 @@ const NAV_GROUPS: NavGroup[] = [
     label: 'কাজ',
     items: [
       { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-      { label: 'রোগী (Patients)', href: '/patients', icon: UserRound, allowedRoles: ['ADMIN', 'RECEPTIONIST'] },
+      { label: 'রোগী (Patients)', href: '/patients', icon: UserRound, allowedRoles: ['ADMIN', 'RECEPTIONIST', 'ACCOUNTANT'] },
       { label: 'বিল (Bills)', href: '/bills', icon: ReceiptText },
-      { label: 'ভর্তি (Admissions)', href: '/admissions', icon: BedDouble, allowedRoles: ['ADMIN', 'RECEPTIONIST'] },
+      { label: 'ভর্তি (Admissions)', href: '/admissions', icon: BedDouble, allowedRoles: ['ADMIN', 'RECEPTIONIST', 'ACCOUNTANT'] },
       { label: 'পুরোনো বাকি (Due Payments)', href: '/due-payments', icon: WalletCards },
     ],
   },

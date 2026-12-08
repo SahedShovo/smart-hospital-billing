@@ -20,7 +20,7 @@ import { CurrentUser, CurrentUserPayload } from '../../common/decorators/current
 import { PageQueryDto } from '../../common/dto/page-query.dto';
 
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(Role.ADMIN, Role.RECEPTIONIST)
+@Roles(Role.ADMIN, Role.RECEPTIONIST, Role.ACCOUNTANT)
 @Controller('admissions')
 export class AdmissionController {
   constructor(private admissionService: AdmissionService) {}

@@ -21,7 +21,7 @@ import { CurrentUser, CurrentUserPayload } from '../../common/decorators/current
 import { PackagePageDto } from './dto/package-page.dto';
 
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(Role.ADMIN, Role.RECEPTIONIST)
+@Roles(Role.ADMIN, Role.RECEPTIONIST, Role.ACCOUNTANT)
 @Controller('packages')
 export class PackageController {
   constructor(private packageService: PackageService) {}

@@ -9,7 +9,6 @@ import { formatMoneyWithSymbol } from '@/lib/money';
 export function Topbar() {
   const { user, logout } = useAuth();
   const { currentShift, isLoading } = useShift();
-  const canManageShift = user?.role !== 'ACCOUNTANT';
   const [modalMode, setModalMode] = useState<'open' | 'close' | null>(null);
 
   useEffect(() => {
@@ -34,12 +33,12 @@ export function Topbar() {
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                   Shift চালু — {formatMoneyWithSymbol(currentShift.openingCash)}
                 </span>
-                {canManageShift && <button
+                <button
                   onClick={() => setModalMode('close')}
                   className="rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
                 >
                   Shift বন্ধ করুন
-                </button>}
+                </button>
               </>
             ) : (
               <>
@@ -47,12 +46,12 @@ export function Topbar() {
                   <span className="h-1.5 w-1.5 rounded-full bg-gray-400" />
                   কোনো Shift চালু নেই
                 </span>
-                {canManageShift && <button
+                <button
                   onClick={() => setModalMode('open')}
                   className="rounded-md bg-teal-700 px-2.5 py-1 text-xs font-medium text-white hover:bg-teal-800"
                 >
                   Shift চালু করুন
-                </button>}
+                </button>
               </>
             )}
           </>

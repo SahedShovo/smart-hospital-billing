@@ -84,7 +84,7 @@ export default function NewAdmissionPage() {
   }
 
   return (
-    <DashboardShell allowedRoles={['ADMIN', 'RECEPTIONIST']}>
+    <DashboardShell allowedRoles={['ADMIN', 'RECEPTIONIST', 'ACCOUNTANT']}>
       <h1 className="mb-5 text-xl font-semibold text-gray-900">নতুন রোগী ভর্তি</h1>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">

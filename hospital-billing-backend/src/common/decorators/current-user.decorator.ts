@@ -1,9 +1,10 @@
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
+import { Role } from '../enums/role.enum';
 
 export interface CurrentUserPayload {
   id: number;
   username: string;
-  role: string;
+  role: Role;
 }
 
 export const CurrentUser = createParamDecorator(

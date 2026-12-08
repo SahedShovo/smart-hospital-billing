@@ -15,13 +15,13 @@ export class ShiftController {
   constructor(private shiftService: ShiftService) {}
 
   @Post('open')
-  @Roles(Role.ADMIN, Role.RECEPTIONIST)
+  @Roles(Role.ADMIN, Role.RECEPTIONIST, Role.ACCOUNTANT)
   open(@Body() dto: OpenShiftDto, @CurrentUser() user: CurrentUserPayload) {
     return this.shiftService.openShift(user.id, dto);
   }
 
   @Post('close')
-  @Roles(Role.ADMIN, Role.RECEPTIONIST)
+  @Roles(Role.ADMIN, Role.RECEPTIONIST, Role.ACCOUNTANT)
   close(@Body() dto: CloseShiftDto, @CurrentUser() user: CurrentUserPayload) {
     return this.shiftService.closeShift(user.id, dto);
   }

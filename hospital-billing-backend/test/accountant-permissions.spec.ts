@@ -32,17 +32,21 @@ function canAccess(controller: Function, handlerName: string, role: Role): boole
 }
 
 describe('Accountant permissions', () => {
-  it('can read bills and use payment, refund, and due collection routes', () => {
+  it('can create and read bills and use payment, refund, and due collection routes', () => {
     expect(canAccess(BillController, 'findPage', Role.ACCOUNTANT)).toBe(true);
+    expect(canAccess(BillController, 'createDoctorVisit', Role.ACCOUNTANT)).toBe(true);
+    expect(canAccess(BillController, 'createDiagnostic', Role.ACCOUNTANT)).toBe(true);
+    expect(canAccess(BillController, 'createPackage', Role.ACCOUNTANT)).toBe(true);
+    expect(canAccess(BillController, 'createEmergency', Role.ACCOUNTANT)).toBe(true);
+    expect(canAccess(BillController, 'createMedicine', Role.ACCOUNTANT)).toBe(true);
+    expect(canAccess(BillController, 'applyDiscount', Role.ACCOUNTANT)).toBe(true);
     expect(canAccess(PaymentController, 'create', Role.ACCOUNTANT)).toBe(true);
     expect(canAccess(PaymentController, 'findByBill', Role.ACCOUNTANT)).toBe(true);
     expect(canAccess(RefundController, 'create', Role.ACCOUNTANT)).toBe(true);
     expect(canAccess(DuePaymentController, 'create', Role.ACCOUNTANT)).toBe(true);
   });
 
-  it('cannot create, discount, cancel, or delete bills', () => {
-    expect(canAccess(BillController, 'createDoctorVisit', Role.ACCOUNTANT)).toBe(false);
-    expect(canAccess(BillController, 'applyDiscount', Role.ACCOUNTANT)).toBe(false);
+  it('cannot cancel or delete bills', () => {
     expect(canAccess(BillController, 'cancel', Role.ACCOUNTANT)).toBe(false);
     expect(canAccess(BillController, 'deleteOne', Role.ACCOUNTANT)).toBe(false);
   });
@@ -54,21 +58,33 @@ describe('Accountant permissions', () => {
     expect(canAccess(ExpenseController, 'update', Role.ACCOUNTANT)).toBe(false);
   });
 
-  it('can view shifts but cannot open or close one', () => {
+  it('can view, open, and close shifts', () => {
     expect(canAccess(ShiftController, 'myCurrent', Role.ACCOUNTANT)).toBe(true);
     expect(canAccess(ShiftController, 'summary', Role.ACCOUNTANT)).toBe(true);
-    expect(canAccess(ShiftController, 'open', Role.ACCOUNTANT)).toBe(false);
-    expect(canAccess(ShiftController, 'close', Role.ACCOUNTANT)).toBe(false);
+    expect(canAccess(ShiftController, 'open', Role.ACCOUNTANT)).toBe(true);
+    expect(canAccess(ShiftController, 'close', Role.ACCOUNTANT)).toBe(true);
   });
 
-  it('cannot manage users, view audit logs, or access patients, admissions, and catalogues', () => {
+  it('can use patient and admission workflows and read catalogues', () => {
+    expect(canAccess(PatientController, 'findAll', Role.ACCOUNTANT)).toBe(true);
+    expect(canAccess(PatientController, 'create', Role.ACCOUNTANT)).toBe(true);
+    expect(canAccess(PatientController, 'update', Role.ACCOUNTANT)).toBe(true);
+    expect(canAccess(AdmissionController, 'findAllActive', Role.ACCOUNTANT)).toBe(true);
+    expect(canAccess(AdmissionController, 'admit', Role.ACCOUNTANT)).toBe(true);
+    expect(canAccess(AdmissionController, 'discharge', Role.ACCOUNTANT)).toBe(true);
+    expect(canAccess(DoctorController, 'findAll', Role.ACCOUNTANT)).toBe(true);
+    expect(canAccess(TestController, 'findAll', Role.ACCOUNTANT)).toBe(true);
+    expect(canAccess(PackageController, 'findAll', Role.ACCOUNTANT)).toBe(true);
+  });
+
+  it('cannot manage users/catalogues, view audit logs, or delete bills', () => {
     expect(canAccess(UserController, 'findAll', Role.ACCOUNTANT)).toBe(false);
     expect(canAccess(AuditLogController, 'findAll', Role.ACCOUNTANT)).toBe(false);
-    expect(canAccess(PatientController, 'findAll', Role.ACCOUNTANT)).toBe(false);
-    expect(canAccess(AdmissionController, 'findAllActive', Role.ACCOUNTANT)).toBe(false);
-    expect(canAccess(DoctorController, 'findAll', Role.ACCOUNTANT)).toBe(false);
-    expect(canAccess(TestController, 'findAll', Role.ACCOUNTANT)).toBe(false);
-    expect(canAccess(PackageController, 'findAll', Role.ACCOUNTANT)).toBe(false);
+    expect(canAccess(DoctorController, 'create', Role.ACCOUNTANT)).toBe(false);
+    expect(canAccess(TestController, 'create', Role.ACCOUNTANT)).toBe(false);
+    expect(canAccess(PackageController, 'create', Role.ACCOUNTANT)).toBe(false);
+    expect(canAccess(PatientController, 'remove', Role.ACCOUNTANT)).toBe(true);
+    expect(canAccess(BillController, 'deleteOne', Role.ACCOUNTANT)).toBe(false);
   });
 
   it('preserves Receptionist access to front-desk workflows and shift management', () => {
